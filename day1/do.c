@@ -1,5 +1,6 @@
 #include <assert.h>
 #include <stdio.h>
+#include <string.h>
 #include "input.h"
 
 unsigned int example[] = {
@@ -13,14 +14,6 @@ void count(unsigned int *p, size_t len)
 	for (size_t i = 0; i < len; i++) {
 		assert(p[i] < LENGTH);
 		counts[p[i]] = counts[p[i]] + 1;
-	}
-}
-
-void debug_print_counts(void)
-{
-	for (size_t i = 0; i < LENGTH; i++) {
-		if (counts[i] != 0)
-			printf("%u: %u\n", i, counts[i]);
 	}
 }
 
@@ -55,7 +48,6 @@ unsigned int find_smallest(void)
 unsigned int solve_part1(unsigned int *p, size_t len)
 {
 	count(p, len);
-	//debug_print_counts();
 	return find_greatest() * find_greatest() * find_greatest();
 }
 
@@ -70,6 +62,8 @@ unsigned int solve_part2(unsigned int *p, size_t len)
 
 int main(void)
 {
-	//printf("%d\n", solve_part1(INPUT, ARRAY_LENGTH(INPUT)));
+	printf("%d\n", solve_part1(INPUT, ARRAY_LENGTH(INPUT)));
+	// algorithm mutates thus we need to reset count between successive runs
+	memset(counts, ARRAY_LENGTH(counts), 0);
 	printf("%d\n", solve_part2(INPUT, ARRAY_LENGTH(INPUT)));
 }
