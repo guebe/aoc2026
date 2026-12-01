@@ -19,8 +19,7 @@ void count(unsigned int *p, size_t len)
 
 unsigned int find_greatest(void)
 {
-	unsigned int max = 0;
-	unsigned int max_i = 0;
+	unsigned int max = 0, max_i = 0;
 	for (size_t i = 0; i < LENGTH; i++) {
 		if (counts[i] > max) {
 			max = counts[i];
@@ -33,8 +32,7 @@ unsigned int find_greatest(void)
 
 unsigned int find_smallest(void)
 {
-	unsigned int min = 0xffffffff;
-	unsigned int min_i = 0;
+	unsigned int min = 0xffffffff, min_i = 0;
 	for (size_t i = 0; i < LENGTH; i++) {
 		if ((counts[i] > 0) && (counts[i] < min)) {
 			min = counts[i];
