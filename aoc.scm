@@ -8,12 +8,11 @@
 (define (group-consecutive lst pred)
   (define (loop rest current result)
     (cond ((null? rest) ; current group ends because list ends
-	   (reverse (cons (reverse current) result)))
+           (reverse (cons (reverse current) result)))
           ((pred (car current) (car rest)) ; current group continues
-	   (loop (cdr rest) (cons (car rest) current) result))
+           (loop (cdr rest) (cons (car rest) current) result))
           (else ; current group ends because predicate failed
-	   (loop (cdr rest) (list (car rest)) (cons (reverse current) result)))))
+           (loop (cdr rest) (list (car rest)) (cons (reverse current) result)))))
   (if (null? lst)
       '()
       (loop (cdr lst) (list (car lst)) '())))
-
