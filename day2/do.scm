@@ -17,8 +17,7 @@
   (loop program waypoints 0))
 
 (define (furthest program waypoints)
-  (let ((furthest-waypoints (cons (car waypoints) (reverse (take (cdr waypoints) 5)))))
-    (find (lambda (x) (member x program)) furthest-waypoints)))
+  (find (lambda (x) (member x program)) '(r v b g y o)))
 
 (define (first program waypoints)
   (car program))
