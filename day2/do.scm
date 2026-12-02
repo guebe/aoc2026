@@ -19,12 +19,9 @@
 (define (furthest program)
   (find (lambda (x) (member x program)) '(r v b g y o)))
 
-(define (first program)
-  (car program))
-
-(display (solve example-part-1 waypoints first))
+(display (solve example-part-1 waypoints car))
 (newline)
-(display (solve input waypoints first))
+(display (solve input waypoints car))
 (newline)
 (display (solve example-part-2 waypoints furthest))
 (newline)
