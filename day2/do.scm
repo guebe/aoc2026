@@ -9,17 +9,17 @@
   (define (loop program waypoints distance)
     (if (null? program)
         distance
-        (let* ((next (f-next program waypoints))
+        (let* ((next (f-next program))
                (not-waypoint? (lambda (x) (not (eqv? x next)))))
           (loop (delete-first next program)
                 (drop-while not-waypoint? (cdr waypoints))
                 (+ (length (take-while not-waypoint? (cdr waypoints))) 1 distance)))))
   (loop program waypoints 0))
 
-(define (furthest program waypoints)
+(define (furthest program)
   (find (lambda (x) (member x program)) '(r v b g y o)))
 
-(define (first program waypoints)
+(define (first program)
   (car program))
 
 (display (solve example-part-1 waypoints first))
