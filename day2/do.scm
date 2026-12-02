@@ -1,24 +1,17 @@
 (import (srfi 1)
-	(srfi 95))
+        (srfi 95))
 (load "../aoc.scm")
 (load "input.scm")
 (define waypoints (circular-list 'r 'o 'y 'g 'b 'v))
 (define example '(o b b v b))
 
-(define (solve in waypoints distance)
-  (cond ((null? in) distance)
-	(else
-	  (let* ((next (car in))
-		 (add1 (if (eqv? next (car waypoints)) 1 0))
-		 (waypoints (if (eqv? next (car waypoints)) (cdr waypoints) waypoints))
-		 (consumed (take-while (lambda (x) (not (eqv? x next))) waypoints))
-		 (rest (drop-while (lambda (x) (not (eqv? x next))) waypoints)))
-	    (display consumed)
-	    (display "----")
-	    (display (length consumed))
-	    (newline)
-
-	    (solve (cdr in) rest (+ add1 distance (length consumed)))))))
+(define (solve program waypoints distance)
+  (if (null? program)
+      distance
+      (let ((not-waypoint? (lambda (x) (not (eqv? x (car program))))))
+        (solve (cdr program)
+	       (drop-while not-waypoint? (cdr waypoints))
+	       (+ (length (take-while not-waypoint? (cdr waypoints))) 1 distance)))))
 
 (display (solve example waypoints 0))
 (newline)
