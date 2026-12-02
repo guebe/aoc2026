@@ -10,8 +10,8 @@
       distance
       (let ((not-waypoint? (lambda (x) (not (eqv? x (car program))))))
         (solve (cdr program)
-	       (drop-while not-waypoint? (cdr waypoints))
-	       (+ (length (take-while not-waypoint? (cdr waypoints))) 1 distance)))))
+               (drop-while not-waypoint? (cdr waypoints))
+               (+ (length (take-while not-waypoint? (cdr waypoints))) 1 distance)))))
 
 (display (solve example waypoints 0))
 (newline)
