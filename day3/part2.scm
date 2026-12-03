@@ -1,6 +1,6 @@
 (import (srfi 1)
 	(srfi 95))
-;(load "../aoc.scm")
+(load "../aoc.scm")
 (load "input.scm")
 (define example #(
 #(\# \. \. \. \#)
@@ -13,12 +13,15 @@
 (define (grid-ref grid x y)
   (vector-ref (vector-ref grid y) x))
 
-(define (grid-ref-or-false grid x y)
-  (let* ((len-y (vector-length grid))
-	 (len-x (vector-length (vector-ref grid 0))))
-    (and (< x len-x)
-	 (< y len-y)
-         (vector-ref (vector-ref grid y) x))))
+(define (grid-ref/default grid x y default)
+  (if (and (>= x 0)
+           (>= y 0)
+           (< y (vector-length grid)))
+      (let ((row (vector-ref grid y)))
+        (if (< x (vector-length row))
+            (vector-ref row x)
+            default))
+      default))
 
 (define (display-grid grid x y)
   (if (= x 0) (newline))
@@ -51,9 +54,9 @@
 	 	 (y3 (+ y2 i))
 	 	 (x4 (- x3 i))
 	 	 (y4 (- y3 j)))
-	  (if (and (eqv? (grid-ref-or-false grid x2 y2) '\#)
-	           (eqv? (grid-ref-or-false grid x3 y3) '\#)
-	           (eqv? (grid-ref-or-false grid x4 y4) '\#))
+	  (if (and (eqv? (grid-ref/default grid x2 y2 '\.) '\#)
+	           (eqv? (grid-ref/default grid x3 y3 '\.) '\#)
+	           (eqv? (grid-ref/default grid x4 y4 '\.) '\#))
 	      (begin
 	        (walk-subgrid-2 grid x y (+ i 1) j len (+ cnt 1)))
 	      (begin
