@@ -1,6 +1,6 @@
 (import (srfi 1)
 	(srfi 95))
-;(load "../aoc.scm")
+(load "../aoc.scm")
 (load "input.scm")
 (define example #(
 #(\# \. \. \. \#)
@@ -25,9 +25,6 @@
 #(\. \# \. \# \#)
 #(\# \. \. \# \#)
 ))
-
-(define (grid-ref grid x y)
-  (vector-ref (vector-ref grid y) x))
 
 (define (display-grid grid x y)
   (if (= x 0) (newline))

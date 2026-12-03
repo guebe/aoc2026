@@ -10,19 +10,6 @@
 #(\# \. \. \. \#)
 ))
 
-(define (grid-ref grid x y)
-  (vector-ref (vector-ref grid y) x))
-
-(define (grid-ref/default grid x y default)
-  (if (and (>= x 0)
-           (>= y 0)
-           (< y (vector-length grid)))
-      (let ((row (vector-ref grid y)))
-        (if (< x (vector-length row))
-            (vector-ref row x)
-            default))
-      default))
-
 (define (display-grid grid x y)
   (if (= x 0) (newline))
   (display (grid-ref grid x y)))
