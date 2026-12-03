@@ -10,27 +10,6 @@
 #(\# \. \. \. \#)
 ))
 
-(define (display-grid grid x y)
-  (if (= x 0) (newline))
-  (display (grid-ref grid x y)))
-
-(define (walk-subgrid grid x y i len cnt)
-  (cond ((>= i len) cnt)
-	(else
-	  (if (and (eqv? (grid-ref grid (+ x i) y) '\#)
-	           (eqv? (grid-ref grid (+ x i) (+ y i)) '\#)
-	           (eqv? (grid-ref grid x (+ y i)) '\#))
-	      (begin
-	        ;(display "match")
-	        ;(display (list x y i))
-	        ;(newline)
-	        (walk-subgrid grid x y (+ i 1) len (+ cnt 1)))
-	      (begin
-	        ;(display "nomatch ")
-	        ;(display (list x y i))
-	        ;(newline)
-	        (walk-subgrid grid x y (+ i 1) len cnt))))))
-
 (define (walk-subgrid-2 grid x y i j len cnt)
   (cond ((and (>= i len) (>= j x)) cnt)
 	((>= i len) (walk-subgrid-2 grid x y 1 (+ j 1) len cnt))
