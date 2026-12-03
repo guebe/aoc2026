@@ -30,6 +30,7 @@
 (define (grid-ref grid x y)
   (vector-ref (vector-ref grid y) x))
 
+; returns grid contents or default (if out of bounds)
 (define (grid-ref/default grid x y default)
   (if (and (>= x 0)
            (>= y 0)
@@ -40,3 +41,12 @@
             default))
       default))
 
+; fold over grid coordinates using an accumulator
+; (kons grid x y acc) is called in row-major order
+(define (grid-fold-coordinates kons knil grid)
+  (define len-y (vector-length grid))
+  (define (loop x y acc)
+    (cond ((= y len-y) acc)
+          ((= x (vector-length (vector-ref grid y))) (loop 0 (+ y 1) acc))
+          (else (loop (+ x 1) y (kons grid x y acc)))))
+  (loop 0 0 knil))
