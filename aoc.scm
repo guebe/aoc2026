@@ -54,3 +54,12 @@
 ; returns padding length needed to make m a multiple of n
 ; returned value is in range [0 .. n-1]
 (define (padding-length m n) (modulo (- m) n))
+
+; creates an association list containing pairs of elements and counts
+(define (frequencies lst)
+  (define (loop tail acc)
+    (cond ((null? tail) acc)
+          ((assoc (car tail) acc) => (lambda (x) (set-cdr! x (+ 1 (cdr x)))
+                                                 (loop (cdr tail) acc)))
+          (else (loop (cdr tail) (cons (cons (car tail) 1) acc)))))
+  (loop lst '()))
