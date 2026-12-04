@@ -8,8 +8,8 @@
         ((eq? b w) b)
         (else #f)))
 
-; idea is to define a binary operation on a barcode and a wildcard
-; result is a refined (more specialized) wildcard or #f (if the wildcard does not match)
+; returns a refined (more specialized) wildcard or #f if the wildcard
+; does not match
 (define (refine barcode wildcard)
   (let ((x (map refine-one barcode wildcard)))
     (if (memq #f x) #f x)))
