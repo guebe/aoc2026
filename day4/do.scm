@@ -32,7 +32,7 @@
         (else #f)))
 
 (define (barcode-dist barcode)
-  (find (lambda (x) (barcode-iter barcode x)) (drop (iota (+ 1 (length barcode))) 1)))
+  (find (lambda (x) (barcode-iter barcode x)) (iota (length barcode) 1)))
 
 (display (apply + (map barcode-dist input)))
 (newline)
