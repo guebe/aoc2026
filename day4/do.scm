@@ -1,38 +1,29 @@
 (import (srfi 1))
+(load "../aoc.scm")
 (load "input.scm")
 
-(define (barcode-or-inner x)
-  (let ((b (car x))
-        (w (cadr x)))
-    (cond ((eqv? b '?) w)
-          ((eqv? w '?) b)
-          ((eqv? b w) b)
-          (else 'oh-no-no-no-no))))
+(define (refine-one b w)
+  (cond ((eq? b '?) w)
+        ((eq? w '?) b)
+        ((eq? b w) b)
+        (else #f)))
 
 ; idea is to define a binary operation on a barcode and a wildcard
 ; result is a refined (more specialized) wildcard or #f (if the wildcard does not match)
-(define (barcode-or barcode wildcard)
-  (let ((new-wildcard (map barcode-or-inner (zip barcode wildcard))))
-    (if (member 'oh-no-no-no-no new-wildcard)
-        #f
-        new-wildcard)))
-
-(define (get-rest barcode n)
-  (let ((x (modulo (length barcode) n)))
-    (if (= x 0)
-      x
-      (- n x))))
+(define (refine barcode wildcard)
+  (let ((x (map refine-one barcode wildcard)))
+    (if (memq #f x) #f x)))
 
 (define (barcode-iter barcode n)
-  (barcode-iter-helper (append barcode (make-list (get-rest barcode n) '?)) n (make-list n '?)))
+  (barcode-iter-helper (append barcode (make-list (padding-length (length barcode) n) '?)) n (make-list n '?)))
 
 (define (barcode-iter-helper barcode n wildcard)
   (cond ((null? barcode) #t)
-        ((barcode-or barcode wildcard) => (lambda (x) (barcode-iter-helper (drop barcode n) n x)))
+        ((refine barcode wildcard) => (lambda (x) (barcode-iter-helper (drop barcode n) n x)))
         (else #f)))
 
 (define (barcode-dist barcode)
-  (find (lambda (x) (barcode-iter barcode x)) (iota (length barcode) 1)))
+  (find (lambda (n) (barcode-iter barcode n)) (iota (length barcode) 1)))
 
 (display (apply + (map barcode-dist input)))
 (newline)

@@ -50,3 +50,7 @@
           ((= x (vector-length (vector-ref grid y))) (loop 0 (+ y 1) acc))
           (else (loop (+ x 1) y (kons grid x y acc)))))
   (loop 0 0 knil))
+
+; returns padding length needed to make m a multiple of n
+; returned value is in range [0 .. n-1]
+(define (padding-length m n) (modulo (- m) n))
