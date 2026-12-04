@@ -8,24 +8,21 @@
         ((eq? b w) b)
         (else #f)))
 
-; returns a refined (more specialized) wildcard or #f if the wildcard
-; does not match
-(define (refine barcode wildcard)
-  (let ((x (map refine-one barcode wildcard)))
-    (if (memq #f x) #f x)))
-
-(define (barcode-iter barcode n)
-  (barcode-iter-helper (append barcode (make-list (padding-length (length barcode) n) '?)) n (make-list n '?)))
-
-(define (barcode-iter-helper barcode n wildcard)
-  (cond ((null? barcode) #t)
-        ((refine barcode wildcard) => (lambda (x) (barcode-iter-helper (drop barcode n) n x)))
+; returns a better wildcard or #f if the wildcard does not match
+(define (refine barcode wildcard acc)
+  (cond ((or (null? wildcard) (null? barcode)) (reverse acc))
+        ((refine-one (car barcode) (car wildcard)) => (lambda (x) (refine (cdr barcode) (cdr wildcard) (cons x acc))))
         (else #f)))
 
-(define (barcode-dist barcode)
-  (find (lambda (n) (barcode-iter barcode n)) (iota (length barcode) 1)))
+(define (try? barcode wildcard)
+  (cond ((null? barcode) #t)
+        ((refine barcode wildcard '()) => (lambda (x) (try? (drop barcode (length x)) x)))
+        (else #f)))
 
-(display (apply + (map barcode-dist input)))
+(define (shortest barcode)
+  (find (lambda (n) (try? barcode (make-list n '?))) (iota (length barcode) 1)))
+
+(display (apply + (map shortest input)))
 (newline)
-(display (barcode-dist (apply append input)))
+(display (shortest (apply append input)))
 (newline)
