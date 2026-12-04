@@ -9,7 +9,7 @@
                 (solve (delete-first next program) (drop waypoints i) f (+ i n))))))
 
 (define (furthest program)
-  (find (lambda (x) (member x program)) '(r v b g y o)))
+  (find (lambda (x) (memq x program)) '(r v b g y o)))
 
 (display (solve input (circular-list 'r 'o 'y 'g 'b 'v) car 0)) (newline)
 (display (solve input (circular-list 'r 'o 'y 'g 'b 'v) furthest 0)) (newline)
