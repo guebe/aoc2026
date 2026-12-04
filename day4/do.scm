@@ -1,16 +1,5 @@
-(import (srfi 1)
-        (srfi 95))
-;(load "../aoc.scm")
+(import (srfi 1))
 (load "input.scm")
-;(define example '())
-;
-;(define (solve in)
-;  0)
-;
-;(display (solve example))
-;(newline)
-;(display (solve input))
-;(newline)
 
 (define (barcode-or-inner x)
   (let ((b (car x))
