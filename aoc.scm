@@ -64,9 +64,13 @@
           (else (loop (cdr tail) (cons (cons (car tail) 1) acc)))))
   (loop lst '()))
 
+; converts a list of digits to a number
+; (digits->number '(1 2 3)) => 123
 (define (digits->number digits)
   (fold (lambda (d n) (+ d (* n 10))) 0 digits))
 
+; converts a number to a list of digits
+; (number->digits 123) => '(1 2 3)
 (define (number->digits number)
   (cond ((zero? number) (list 0))
         (else (reverse (unfold (lambda (x) (= x 0))
@@ -74,6 +78,8 @@
                                (lambda (x) (quotient x 10))
                                number)))))
 
+; convert a decimal number to a octal number
+; (number->octal 493) => 755
 (define (number->octal number)
   (cond ((zero? number) 0)
         ((zero? (quotient number 8)) number)
@@ -90,6 +96,7 @@
                 (map (lambda (btn) (cons btn s)) lst))
               seq)))
 
+; duplications are allowed
 (define (combinations L n)
   (if (= n 0)
       '(()) ; our starting sequence is one empty button press sequence
