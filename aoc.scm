@@ -63,3 +63,35 @@
                                                  (loop (cdr tail) acc)))
           (else (loop (cdr tail) (cons (cons (car tail) 1) acc)))))
   (loop lst '()))
+
+(define (digits->number digits)
+  (fold (lambda (d n) (+ d (* n 10))) 0 digits))
+
+(define (number->digits number)
+  (cond ((zero? number) (list 0))
+        (else (reverse (unfold (lambda (x) (= x 0))
+                               (lambda (x) (remainder x 10))
+                               (lambda (x) (quotient x 10))
+                               number)))))
+
+(define (number->octal number)
+  (cond ((zero? number) 0)
+        ((zero? (quotient number 8)) number)
+        (else
+          (let ((q (quotient number 8))
+                (r (remainder number 8)))
+            (+ (* 10 (number->octal q)) r)))))
+
+; prepends every element of lst to every list in seq (list of lists containing accumulated button presses)
+; because of this inner iteration we create a new list which is concatenated-away finally
+(define (extend seq lst)
+  (apply append
+         (map (lambda (s)
+                (map (lambda (btn) (cons btn s)) lst))
+              seq)))
+
+(define (combinations L n)
+  (if (= n 0)
+      '(()) ; our starting sequence is one empty button press sequence
+      (extend (combinations L (- n 1)) L)))
+
