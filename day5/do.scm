@@ -21,4 +21,4 @@
   (delete-duplicates (apply append (map solve-1 lst))))
 
 (display (apply + (solve-2 (solve-2 (solve-1 0))))) (newline)
-(display (apply + (solve-2 (solve-2 (solve-2 (solve-2 (solve-2 (solve-2 (solve-2 (solve-2 (solve-2 (solve-2 (solve-2 (solve-2 (solve-1 0))))))))))))))) (newline)
+(display (apply + (solve-2 (solve-2 (solve-2 (solve-2 (solve-2 (solve-2 (solve-2 (solve-2 (solve-2 (solve-2 (solve-2 (solve-1 0)))))))))))))) (newline)
