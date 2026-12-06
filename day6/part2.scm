@@ -1,52 +1,56 @@
+; grid:  o r n .  neighbors:  2 3 3 2  coordinates:  1 2 x
+;        d O R .              3 4 4 3                2
+;        e D . .              . . . .                y
 (import (srfi :1)
+        (srfi :25)
         (srfi :69))
 
-(define (make-lights lst) ; creates the missing 'backlinks' to the original input
-  (let ((lights (alist->hash-table lst)))
-    (for-each (lambda (in) (for-each (lambda (key) (hash-table-update!/default lights key (lambda (value) (cons (car in) value)) '())) (cdr in))) lst)
-    lights))
+(define (make-lights lst) ; adds the missing 'backlinks' to the original input
+  (let ((L (alist->hash-table lst)))
+    (for-each (lambda (l) (for-each (lambda (k) (hash-table-update!/default L k (lambda (v) (cons (car l) v)) '())) (cdr l))) lst) L))
 
-(define (display-lights l) (display (hash-table->alist l)))
-(define (display-light l k) (display k) (display ": ")(display  (hash-table-ref l k)))
-(define (display-len-lights l) (display (length (hash-table->alist l))))
+(define (get-row-or-col o r acc) ; gets the row or col recursively using number of neighbors
+  (let* ((possible (delete o (hash-table-ref all-lights r)))
+         (n (if (<= (length (hash-table-ref all-lights (car possible))) 3) (car possible) (cadr possible))))
+    (cond ((= (length (hash-table-ref all-lights n)) 2) (reverse (cons n acc)))
+          (else (get-row-or-col r n (cons n acc))))))
+
+(define (get-O d o r) (car (delete o (lset-intersection = (hash-table-ref all-lights d) (hash-table-ref all-lights r)))))
+(define (display-space n) (if (> n 0) (begin (display " ") (display-space (- n 1)))))
+(define (display-align-number x n) (display-space (- n (string-length (number->string x)))) (display x))
+
+(define (array-insert! lst x y fx fy)
+  (cond ((null? lst) #f)
+        (else (begin (array-set! grid x y (car lst))
+                     (array-insert! (cdr lst) (fx x) (fy y) fx fy)))))
+
+(define (array-process! print)
+  (do ((y (array-start grid 0) (+ y 1)))
+      ((= y (array-end grid 0)))
+    (do ((x (array-start grid 1) (+ x 1)))
+        ((= x (array-end grid 1)))
+        (if print (display-align-number (array-ref grid x y) 5))
+        (if (= (array-ref grid x y) 2026) (set! cord (cons (+ x 19) (+ y 25)))))
+    (if print (newline))))
+
+(define (build-array! d o r x y) ; builds the array recursively
+  (let* ((n (get-row-or-col o r '()))
+         (e (get-row-or-col o d '())))
+    (array-insert! (cons o (cons r n)) x y add1 values)
+    (array-insert! (cons d e) x (+ y 1) values add1)
+    (cond ((= (length n) 1) #f)
+          (else (let* ((O (get-O d o r))
+                       (R (get-O O r (car n)))
+                       (D (get-O (car e) d O))
+                       (keys-delete (append e n (list d o r))))
+                  (for-each (lambda (k) (hash-table-delete! all-lights k)) keys-delete)
+                  (for-each (lambda (k) (hash-table-update! all-lights k (lambda (v) (lset-difference = v keys-delete)))) (hash-table-keys all-lights))
+                  (build-array! D O R (+ x 1) (+ y 1)))))))
 
 (load "input.scm")
 (define all-lights (make-lights input))
-
-(define (get-line-rec x o acc c)
-  (let* ((xx (delete o (hash-table-ref all-lights x))))
-    (let* (
-         (a (car xx))
-         (b (cadr xx))
-         (a-len (length (hash-table-ref all-lights a)))
-         (b-len (length (hash-table-ref all-lights b)))
-         (n (if (< a-len b-len) a b))
-         (n-len (min a-len b-len)))
-    (cond ((= c 39) (reverse (cons n acc)))
-          (else (get-line-rec n x (cons n acc) (+ c 1)))))))
-
-(define (align x)
-  (if (> x 0)
-      (begin (display " ")
-             (align (- x 1)))))
-
-(define (display-col x)
-  (let* ((str (number->string x))
-         (len (string-length str)))
-    (align (- 5 len))(display str) ))
-
-(define (display-r R)
-  (for-each display-col R))
-
-(define (get-line o r c)
-  (let* ((R (cons o (cons r (get-line-rec r o '() 1)))))
-    (display-r R) (newline)
-    (cond ((= c 40) #f)
-          (else
-            (let* ((o2 (car (delete r (hash-table-ref all-lights o))))
-                   (r2 (car (delete o (lset-intersection = (hash-table-ref all-lights r) (hash-table-ref all-lights o2))))))
-              (for-each (lambda (k) (hash-table-delete! all-lights k)) R)
-              (for-each (lambda (k) (hash-table-update! all-lights k (lambda (v) (lset-difference = v R)))) (hash-table-keys all-lights))
-              (get-line o2 r2 (+ c 1)))))))
-
-(get-line 1112 932 1)
+(define grid (make-array (shape 1 42 1 42)))
+(build-array! 1356 1112 932 1 1)
+(define cord '())
+(array-process! #t)
+(display (car cord)) (display ",") (display (cdr cord)) (newline)
