@@ -9,13 +9,6 @@
   (let ((L (alist->hash-table lst)))
     (for-each (lambda (l) (for-each (lambda (k) (hash-table-update!/default L k (lambda (v) (cons (car l) v)) '())) (cdr l))) lst) L))
 
-; determine the lights of the outer ring (less than 4 neighbors) and removes
-; them, update the remaining lights to remove the now deleted neighbors
-(define (remove-outer-shell!)
-  (let ((keys-del (filter (lambda (key) (< (length (hash-table-ref lights key)) 4)) (hash-table-keys lights))))
-    (for-each (lambda (del) (hash-table-delete! lights del)) keys-del)
-    (for-each (lambda (key) (hash-table-update! lights key (lambda (value) (lset-difference = value keys-del)))) (hash-table-keys lights))))
-
 (define (get-row-or-col o r acc) ; gets the row or col recursively using number of neighbors
   (let* ((possible (delete o (hash-table-ref lights r)))
          (n (if (<= (length (hash-table-ref lights (car possible))) 3) (car possible) (cadr possible))))
@@ -31,14 +24,14 @@
         (else (begin (array-set! grid x y (car lst))
                      (array-insert! (cdr lst) (fx x) (fy y) fx fy)))))
 
-(define (array-process! print)
+(define (array-process!)
   (do ((y (array-start grid 0) (+ y 1)))
       ((= y (array-end grid 0)))
     (do ((x (array-start grid 1) (+ x 1)))
         ((= x (array-end grid 1)))
-        (if print (display-align-number (array-ref grid x y) 5))
+        (display-align-number (array-ref grid x y) 5)
         (if (= (array-ref grid x y) 2026) (set! cord (cons (+ x 19) (+ y 25)))))
-    (if print (newline))))
+    (newline)))
 
 (define (build-array! d o r x y) ; builds the array recursively
   (let* ((n (get-row-or-col o r '()))
@@ -55,5 +48,9 @@
                   (build-array! D O R (+ x 1) (+ y 1)))))))
 
 (load "input.scm")
-(define lights (make-lights input)) (remove-outer-shell!) (remove-outer-shell!) (remove-outer-shell!) (remove-outer-shell!) (remove-outer-shell!) (remove-outer-shell!) (remove-outer-shell!) (remove-outer-shell!) (remove-outer-shell!) (remove-outer-shell!) (remove-outer-shell!) (remove-outer-shell!) (remove-outer-shell!) (remove-outer-shell!) (remove-outer-shell!) (remove-outer-shell!) (remove-outer-shell!) (remove-outer-shell!) (remove-outer-shell!) (remove-outer-shell!) (display (caar (hash-table->alist lights))) (newline)
-(define lights (make-lights input)) (define grid (make-array (shape 1 42 1 42))) (build-array! 1356 1112 932 1 1) (define cord '()) (array-process! #f) (display (car cord)) (display ",") (display (cdr cord)) (newline)
+(define lights (make-lights input))
+(define grid (make-array (shape 1 42 1 42)))
+(define cord '())
+(build-array! 1356 1112 932 1 1)
+(array-process!)
+(display (array-ref grid 21 21)) (newline) (display (car cord)) (display ",") (display (cdr cord)) (newline)
