@@ -1,0 +1,143 @@
+(import (srfi :1)
+	(srfi :69))
+
+(define (solve-1) ; removes the is-at and moves them to the result hash
+  (let ((is-at-keys (filter (lambda (k) (eqv? (car (hash-table-ref I k)) 'is-at)) (hash-table-keys I))))
+    (for-each (lambda (k) (hash-table-set! H k (cdr (hash-table-ref I k)))) is-at-keys)
+    (for-each (lambda (k) (hash-table-delete! I k)) is-at-keys)
+    (length is-at-keys)))
+
+(define (is-from-rev d a)
+  (let ((a (hash-table-ref H a)))
+    (list (- (car a) (car d)) (- (cadr a) (cadr d)))))
+
+(define (is-from d a)
+  (let ((a (hash-table-ref H a)))
+    (list (+ (car a) (car d)) (+ (cadr a) (cadr d)))))
+
+(define (solve-2) ; checks solvable is-from - where key is in result hash
+  (let* ((is-from-keys (filter (lambda (k) (eqv? (car (hash-table-ref I k)) 'is-from)) (hash-table-keys I)))
+	 (solvable-keys (filter (lambda (k) (hash-table-exists? H k)) is-from-keys)))
+    (for-each (lambda (k) (hash-table-set! H (cadddr (hash-table-ref I k)) (is-from-rev (cdr (hash-table-ref I k)) k))) solvable-keys)
+    (for-each (lambda (k) (hash-table-delete! I k)) solvable-keys)
+    (length solvable-keys)))
+
+(define (solve-3) ; checks solvable is-from - where second variable is result hash
+  (let* ((is-from-keys (filter (lambda (k) (eqv? (car (hash-table-ref I k)) 'is-from)) (hash-table-keys I)))
+	 (solvable-keys (filter (lambda (k) (hash-table-exists? H (cadddr (hash-table-ref I k)))) is-from-keys)))
+    (for-each (lambda (k) (hash-table-set! H k (is-from (cdr (hash-table-ref I k)) (cadddr (hash-table-ref I k))))) solvable-keys)
+    (for-each (lambda (k) (hash-table-delete! I k)) solvable-keys)
+    (length solvable-keys)))
+
+(define (is-between x)
+  (let ((a (hash-table-ref H (car x)))
+	(b (hash-table-ref H (cadr x))))
+    (let* ((min-x (min (car a) (car b)))
+	  (max-x (max (car a) (car b)))
+	  (min-y (min (cadr a) (cadr b)))
+	  (max-y (max (cadr a) (cadr b))))
+	(list (+ min-x (quotient (- max-x min-x) 2)) (+ min-y (quotient (- max-y min-y) 2))))
+      ))
+
+(define (solve-4) ; checks solvable is-between - where key is in result hash
+  (let* ((is-between-keys (filter (lambda (k) (eqv? (car (hash-table-ref I k)) 'is-between)) (hash-table-keys I)))
+	 (solvable-keys (filter (lambda (k) (and (hash-table-exists? H (cadr (hash-table-ref I k))) (hash-table-exists? H (caddr (hash-table-ref I k))))) is-between-keys)))
+    (for-each (lambda (k) (hash-table-set! H k (is-between (cdr (hash-table-ref I k))))) solvable-keys)
+    (for-each (lambda (k) (hash-table-delete! I k)) solvable-keys)
+    (length solvable-keys)))
+
+(define (solve-5) ; checks solvable is-between - where left is in result hash
+  (let* ((is-between-keys (filter (lambda (k) (eqv? (car (hash-table-ref I k)) 'is-between)) (hash-table-keys I)))
+	 (solvable-keys (filter (lambda (k) (and (hash-table-exists? H (cadr (hash-table-ref I k))) (hash-table-exists? H k))) is-between-keys)))
+    ;(for-each (lambda (k) (hash-table-set! H k (is-between (cdr (hash-table-ref I k))))) solvable-keys)
+    ;(for-each (lambda (k) (hash-table-delete! I k)) solvable-keys)
+    (length solvable-keys)))
+
+(define (solve-6) ; checks solvable is-between - where right is in result hash
+  (let* ((is-between-keys (filter (lambda (k) (eqv? (car (hash-table-ref I k)) 'is-between)) (hash-table-keys I)))
+	 (solvable-keys (filter (lambda (k) (and (hash-table-exists? H (caddr (hash-table-ref I k))) (hash-table-exists? H k))) is-between-keys)))
+    ;(for-each (lambda (k) (hash-table-set! H k (is-between (cdr (hash-table-ref I k))))) solvable-keys)
+    ;(for-each (lambda (k) (hash-table-delete! I k)) solvable-keys)
+    (length solvable-keys)))
+
+;(define (solve-7) ; delete is-from key from input which are not referenced in data of is-between or is-from
+;  (let* ((is-from-keys (filter (lambda (k) (eqv? (car (hash-table-ref I k)) 'is-from)) (hash-table-keys I)))
+;	 (deleteable-keys (filter (lambda (k) (
+;
+;					       and (hash-table-exists? H (caddr (hash-table-ref I k))) (hash-table-exists? H k))) is-from-keys)))
+;    ;(for-each (lambda (k) (hash-table-set! H k (is-between (cdr (hash-table-ref I k))))) solvable-keys)
+;    ;(for-each (lambda (k) (hash-table-delete! I k)) solvable-keys)
+;    (length solvable-keys)))
+
+(define (intersection lst1 lst2)
+  (filter (lambda (x) (member x lst2)) lst1))
+
+(define (difference lst1 lst2)
+  (filter (lambda (x) (not (member x lst2))) lst1))
+
+(define (solve-7) ; determine the solved keys which are contained somewhere in the unsolved input
+  (let* ((solved-keys (hash-table-keys H))
+         (is-between-keys (filter (lambda (k) (eqv? (car (hash-table-ref I k)) 'is-between)) (hash-table-keys I)))
+         (is-from-keys (filter (lambda (k) (eqv? (car (hash-table-ref I k)) 'is-from)) (hash-table-keys I)))
+	 (is-between-args (fold (lambda (k acc) (append acc (cdr (hash-table-ref I k)))) '() is-between-keys))
+	 (is-between-keys-matches (filter (lambda (k) (> (length (intersection (cdr (hash-table-ref I k)) solved-keys)) 0)) is-between-keys))
+	 (is-from-args    (fold (lambda (k acc) (append acc (cdddr (hash-table-ref I k)))) '() is-from-keys)))
+    (display (intersection solved-keys is-between-args))(newline)
+    (for-each (lambda (k) (display k) (display ": ") (display (hash-table-ref I k)) (newline)) is-between-keys-matches)))
+
+(define (solve-8) ; remove all keys from input which correspond to is-from with key not used in any rhs of input
+  (let* ((is-from-keys (filter (lambda (k) (eqv? (car (hash-table-ref I k)) 'is-from)) (hash-table-keys I)))
+         (is-between-keys (filter (lambda (k) (eqv? (car (hash-table-ref I k)) 'is-between)) (hash-table-keys I)))
+	 (is-between-args (fold (lambda (k acc) (append acc (cdr (hash-table-ref I k)))) '() is-between-keys))
+	 (is-from-args    (fold (lambda (k acc) (append acc (cdddr (hash-table-ref I k)))) '() is-from-keys))
+	 (keys-delete (difference is-from-keys (append is-between-keys is-between-args is-from-args))))
+    (for-each (lambda (k) (hash-table-delete! I k)) keys-delete)
+    (length keys-delete)))
+
+(load "input.scm")
+(define I (alist->hash-table input)) ; ATTENTION: this is broken - removes multiple keys!! -> used z3 instead
+(define H (make-hash-table))
+(display (solve-1)) (newline)
+(display (solve-3)) (newline)
+(display (solve-3)) (newline)
+(display (solve-3)) (newline)
+(display (solve-3)) (newline)
+(display (solve-4)) (newline)
+(display (solve-4)) (newline)
+(display (solve-4)) (newline)
+(display (solve-4)) (newline)
+(display (solve-4)) (newline)
+(display (solve-4)) (newline)
+(display (solve-4)) (newline)
+(display (solve-3)) (newline)
+(display (solve-3)) (newline)
+(display (solve-4)) (newline)
+(display (solve-4)) (newline)
+(display (solve-4)) (newline)
+(display (solve-4)) (newline)
+(display (solve-3)) (newline)
+(display (solve-3)) (newline)
+(display (solve-3)) (newline)
+(display (solve-4)) (newline)
+(display (solve-4)) (newline)
+(display (solve-4)) (newline)
+(display (solve-3)) (newline)
+(display (solve-4)) (newline)
+(display (solve-3)) (newline)
+(display (solve-3)) (newline)
+(display (solve-4)) (newline)
+;(display (length (hash-table->alist I))) (newline)
+;(display (length (hash-table->alist H))) (newline)
+;(display "open: ") (newline)
+;(display (hash-table->alist I)) (newline)
+;(display "solved: ") (newline)
+;(display (hash-table->alist H)) (newline)
+;(display "results: ") (newline)
+;(display (solve-7)) (newline)
+;(display "results: ") (newline)
+(display (solve-8)) (newline)
+(display (solve-8)) (newline)
+(display (solve-8)) (newline)
+(display (solve-8)) (newline)
+(display (length (hash-table->alist I))) (newline)
+(display (hash-table->alist I)) (newline)
