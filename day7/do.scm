@@ -1,0 +1,37 @@
+(import (srfi :1)
+        (srfi :69))
+
+(define (is-at x y)
+  (display "is-at ") (display x) (display " ") (display y) (newline)
+  (cons x y))
+
+(define (is-from dx dy a)
+  (display "is-from ") (display dx) (display " ") (display dy) (display " ") (display a) (newline)
+  (let ((a (eval (hash-table-ref H a))))
+    (cons (+ (car a) dx) (+ (cdr a) dy))))
+
+(define (is-between a b)
+  (display "is-between ") (display a) (display " ") (display b) (newline)
+  (let ((a (eval (hash-table-ref H a)))
+	(b (eval (hash-table-ref H b))))
+    (let* ((min-x (min (car a) (car b)))
+	  (max-x (max (car a) (car b)))
+	  (min-y (min (cdr a) (cdr b)))
+	  (max-y (max (cdr a) (cdr b))))
+	(cons (+ min-x (quotient (- max-x min-x) 2)) (+ min-y (quotient (- max-y min-y) 2))))
+      ))
+
+(define example '(
+("A" . (is-at 10606 13707))
+("B" . (is-from 17 -161 "A"))
+("C" . (is-from -91 60 "D"))
+("E" . (is-at 10379 13888))
+("G" . (is-from +0 -0 "H"))
+("SHOVEL" . (is-between "F" "C"))
+("F" . (is-at 9960 13817))
+("D" . (is-between "E" "B"))
+))
+
+(load "input.scm")
+(define H (alist->hash-table input))
+(display (eval (hash-table-ref H "SHOVEL"))) (newline)
