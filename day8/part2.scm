@@ -1,34 +1,33 @@
-(import (srfi :1)
-        (srfi :13))
+; from the example:
+; abcdeacbedccaedebcaecdebcaaccdebcdeaccdebbedeaccdeacbedeaccd
+;           ^^^^^^^^^^^                                       vvvvvvvvvvv
+; abcdeacbedccaedebcaecdebcaaccdebcdeaccdebbedeaccdeacbedeaccdceacbedeacc
+;
+; the idea is to create the seed only up to the ^^^ markers. The password is
+; already there, just reversed and at a different offset. This works also for
+; long offsets because the ^^^ marker moves linear while the vvv marker moves
+; quadratic. In the code i and j corresponds to ^^^ and vvv marker.
+(import (srfi :13))
 
-(define (generate-seed! seed i current limit)
-  (if (>= current limit)
-      seed
-      (let ((reversed (string-reverse (substring seed i (+ i i 1)))))
-        (string-copy! seed current reversed)
-        (generate-seed! seed (+ i 1) (+ current i 1) limit))))
+(define (create-seed! seed limit i j)
+  (cond ((>= j limit) seed)
+        (else (string-copy! seed j (string-reverse (substring seed i (+ i i 1))))
+              (create-seed! seed limit (+ i 1) (+ j i 1)))))
 
-(define (make-seed-string seed limit)
-  (let ((str (make-string limit)))
-    (string-copy! str 0 seed)
+(define (make-seed-string init size)
+  (let ((str (make-string size)))
+    (string-copy! str 0 init)
     str))
 
-(define (gimme-seed seed offset len i seed-orig)
-  ; we only need approx. 2*i seed length to reconstruct the password. the source position of the seed only grows linearly, the destination position quadratically.
-  (let* ((s (generate-seed! (make-seed-string seed-orig (* i 3)) 0 (string-length seed-orig) (* i 2)))
-         ; the password is now already in the seed it only needs to be reversed and the offset needs to be subtracted
-         (password (string-reverse (substring s (- i 1) (+ 1 (* (- i 1) 2)))))
-         (password-offset (max 0 (- (+ offset i) 1 seed)))
-         (pass (substring password password-offset (+ password-offset len))))
-    (display pass) (newline)))
+(define (retrieve-password init start len i j)
+  (let* ((seed (create-seed! (make-seed-string init (* i 3)) (* i 2) 0 (string-length init)))
+         (password (string-reverse (substring seed (- i 1) (+ i i -1))))
+         (offset (- (+ start i) 1 j)))
+    (substring password offset (+ offset len))))
 
-(define (generate-password-dry-run seed offset len i f seed-orig)
-  (if (> seed (+ offset len))
-      (f seed offset len i seed-orig)
-      (generate-password-dry-run (+ seed i 1) offset len (+ i 1) f seed-orig)))
+(define (create-password init start len i j)
+  (cond ((>= j (+ start len)) (retrieve-password init start len i j))
+        (else (create-password init start len (+ i 1) (+ j i 1)))))
 
-(generate-password-dry-run 5 60 8 0 gimme-seed "abcde")
-(generate-password-dry-run 8 1243 16 0 gimme-seed "mqgvswdt")
-(generate-password-dry-run 5 100000000000060 8 0 gimme-seed "abcde")
-(generate-password-dry-run 8 100000000001243 16 0 gimme-seed "mqgvswdt")
-
+(display (create-password "mqgvswdt" 1243 16 0 8)) (newline)
+(display (create-password "mqgvswdt" 100000000001243 16 0 8)) (newline)
