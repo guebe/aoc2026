@@ -1,18 +1,16 @@
-(import (srfi :1))
-
-(define (string-reverse str)
-  (list->string (reverse (string->list str))))
+(import (srfi :1)
+        (srfi :13))
 
 (define (generate-seed! seed i current limit)
   (if (>= current limit)
       seed
       (let ((reversed (string-reverse (substring seed i (+ i i 1)))))
-        (string-copy! reversed 0 seed current (+ i 1))
+        (string-copy! seed current reversed)
         (generate-seed! seed (+ i 1) (+ current i 1) limit))))
 
 (define (make-seed-string seed limit)
   (let ((str (make-string limit)))
-    (string-copy! seed 0 str 0 (string-length seed))
+    (string-copy! str 0 seed)
     str))
 
 (define (gimme-seed seed offset len i seed-orig)
