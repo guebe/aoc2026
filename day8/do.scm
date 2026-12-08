@@ -1,16 +1,33 @@
-(import (srfi :1))
+; from the example:
+; abcdeacbedccaedebcaecdebcaaccdebcdeaccdebbedeaccdeacbedeaccd
+;           ^^^^^^^^^^^                                       vvvvvvvvvvv
+; abcdeacbedccaedebcaecdebcaaccdebcdeaccdebbedeaccdeacbedeaccdceacbedeacc
+;
+; the idea is to create the seed only up to the ^^^ markers. The password is
+; already there, just reversed and at a different offset. This works also for
+; long offsets because the ^^^ marker moves linear while the vvv marker moves
+; quadratic. In the code i and j corresponds to ^^^ and vvv marker.
+(import (srfi :13))
 
-(define (generate-password seed offset len i)
-  (if (> (length seed) (+ offset len))
-      (begin
-        (display (list->string (take (drop seed (- offset 1)) len)))
-        (newline))
-      (let* ((window (take (drop seed i) (+ i 1)))
-             (seed-new (append seed (reverse window))))
-        (display "Step ") (display (+ i 1)) (display ":") (newline)
-        (display (list->string seed)) (newline)
-        (display (list->string seed-new)) (newline) (newline)
-        (generate-password seed-new offset len (+ i 1)))))
+(define (create-seed! seed limit i j)
+  (cond ((>= j limit) seed)
+        (else (string-copy! seed j (string-reverse (substring seed i (+ i i 1))))
+              (create-seed! seed limit (+ i 1) (+ j i 1)))))
 
-;(generate-password (string->list "abcde") 60 8 0)
-(generate-password (string->list "mqgvswdt") 1243 16 0)
+(define (make-seed-string init size)
+  (let ((str (make-string size)))
+    (string-copy! str 0 init)
+    str))
+
+(define (retrieve-password init start len i j)
+  (let* ((seed (create-seed! (make-seed-string init (* i 3)) (* i 2) 0 (string-length init)))
+         (password (string-reverse (substring seed (- i 1) (+ i i -1))))
+         (offset (- (+ start i) 1 j)))
+    (substring password offset (+ offset len))))
+
+(define (create-password init start len i j)
+  (cond ((>= j (+ start len)) (retrieve-password init start len i j))
+        (else (create-password init start len (+ i 1) (+ j i 1)))))
+
+(display (create-password "mqgvswdt" 1243 16 0 8)) (newline)
+(display (create-password "mqgvswdt" 100000000001243 16 0 8)) (newline)
