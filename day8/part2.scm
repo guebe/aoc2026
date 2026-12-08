@@ -1,9 +1,12 @@
 (import (srfi :1))
 
+(define (string-reverse str)
+  (list->string (reverse (string->list str))))
+
 (define (generate-seed! seed i current limit)
   (if (>= current limit)
       seed
-      (let ((reversed (list->string (reverse (string->list (substring seed i (+ i i 1)))))))
+      (let ((reversed (string-reverse (substring seed i (+ i i 1)))))
         (string-copy! reversed 0 seed current (+ i 1))
         (generate-seed! seed (+ i 1) (+ current i 1) limit))))
 
@@ -13,13 +16,13 @@
     str))
 
 (define (gimme-seed seed offset len i seed-orig)
-  ; we only need 2*i seed length to reconstruct the password. the source position of the seed only grows linearly, the destination position quadratically
+  ; we only need approx. 2*i seed length to reconstruct the password. the source position of the seed only grows linearly, the destination position quadratically.
   (let* ((s (generate-seed! (make-seed-string seed-orig (* i 3)) 0 (string-length seed-orig) (* i 2)))
          ; the password is now already in the seed it only needs to be reversed and the offset needs to be subtracted
- 	 (password (reverse (string->list (substring s (- i 1) (+ 1 (* (- i 1) 2))))))
-	 (password-offset (+ 1 (- seed i)))
-	 (pass (take (drop password (max 0 (- offset password-offset))) len)))
-    (display (list->string pass)) (newline)))
+         (password (string-reverse (substring s (- i 1) (+ 1 (* (- i 1) 2)))))
+         (password-offset (max 0 (- (+ offset i) 1 seed)))
+         (pass (substring password password-offset (+ password-offset len))))
+    (display pass) (newline)))
 
 (define (generate-password-dry-run seed offset len i f seed-orig)
   (if (> seed (+ offset len))
