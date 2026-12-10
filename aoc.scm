@@ -41,6 +41,9 @@
             default))
       default))
 
+(define (grid-set grid x y val)
+  (vector-set! (vector-ref grid y) x val))
+
 ; fold over grid coordinates using an accumulator
 ; (kons grid x y acc) is called in row-major order
 (define (grid-fold-coordinates kons knil grid)
@@ -50,6 +53,16 @@
           ((= x (vector-length (vector-ref grid y))) (loop 0 (+ y 1) acc))
           (else (loop (+ x 1) y (kons grid x y acc)))))
   (loop 0 0 knil))
+
+; Calls proc for every coordinate in the grid
+; (proc grid x y) is called in row-major order
+(define (grid-for-each-coordinates proc grid)
+  (define len-y (vector-length grid))
+  (define (loop x y)
+    (cond ((= y len-y) grid)
+          ((= x (vector-length (vector-ref grid y))) (loop 0 (+ y 1)))
+          (else (proc grid x y) (loop (+ x 1) y))))
+  (loop 0 0))
 
 ; returns padding length needed to make m a multiple of n
 ; returned value is in range [0 .. n-1]
