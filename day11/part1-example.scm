@@ -1,8 +1,8 @@
 ; used the following regexes to convert to code:
-; %s/acc = acc + \([-0-9a-z]\+\)$/(set! acc (+ acc \1))
-; %s/acc = \([-0-9a-z]\+\) - acc$/(set! acc (- \1 acc))
-; %s/acc = acc + \([-0-9a-z]\+\) if acc \([<>]\) \([-0-9]\+\)$/(if (\2 acc \3) (set! acc (+ acc \1)))
-; %s/acc = \([-0-9a-z]\+\) - acc if acc \([<>]\) \([-0-9]\+\)$/(if (\2 acc \3) (set! acc (- \1 acc)))
+; %s/acc = acc + \([-0-9]\+\)$/(set! acc (+ acc \1))
+; %s/acc = \([-0-9]\+\) - acc$/(set! acc (- \1 acc))
+; %s/acc = acc + \([-0-9]\+\) if acc \([<>]\) \([-0-9]\+\)$/(if (\2 acc \3) (set! acc (+ acc \1)))
+; %s/acc = \([-0-9]\+\) - acc if acc \([<>]\) \([-0-9]\+\)$/(if (\2 acc \3) (set! acc (- \1 acc)))
 
 (define acc 2026)
 (if (< acc 460) (set! acc (+ acc 48)))
