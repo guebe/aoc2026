@@ -13,7 +13,7 @@
 ; 2026 = acc + -359 => acc = 2386 (2385)
 ; (2026)
 ;
-; the idea and the code, the data structures and the implementation is simple:
+; the idea, the data structures and the implementation is simple:
 ; solve from result (last line) to top of program
 ; every time we hit an if we have to expand and compress the result
 ; all operations are defined on ranges (inclusive intervals of numbers)
