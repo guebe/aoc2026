@@ -174,5 +174,4 @@
 (set! acc (accumulate acc op- 98955808454921))
 (set! acc (accumulate-if acc op- 212473928372105 '> 106607884579192))
 (set! acc (accumulate acc op+ 418044617))
-(display acc) (newline)
 (display (fold (lambda (r acc) (+ acc 1 (- (cdr r) (car r)))) 0 acc)) (newline)

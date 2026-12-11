@@ -19,8 +19,7 @@
 ; all operations are defined on ranges (inclusive intervals of numbers)
 ; all is done using simple singly-linked lists - no advanced data structures
 
-(import (srfi 1)
-        (srfi 95))
+(import (srfi :1))
 
 ; invariant for range is first <= last
 (define (range-minus-int r int) (cons (- (car r) int) (- (cdr r) int)))
@@ -65,7 +64,7 @@
             (range-merge-impl (cdr lst) (cons r2 acc))))))
 
 (define (range-merge lst)
-  (let ((sorted (sort lst (lambda (x y) (< (car x) (car y))))))
+  (let ((sorted (sort (lambda (x y) (< (car x) (car y))) lst)))
     (range-merge-impl (cdr sorted) (list (car sorted)))))
 
 ; the following forms are supported by these functions (notice the swapped arguments):
