@@ -26,10 +26,7 @@
 (define (int-minus-range int r) (cons (- int (cdr r)) (- int (car r)))) ; flip maintains the invariant
 
 (define (range< range limit)
-  (let ((first (car range))
-        (last (cdr range)))
-    (and (< first limit)
-         (cons first (min last (- limit 1))))))
+  (range<= range (- limit 1)))
 
 (define (range<= range limit)
   (let ((first (car range))
@@ -38,10 +35,7 @@
          (cons first (min last limit)))))
 
 (define (range> range limit)
-  (let ((first (car range))
-        (last (cdr range)))
-    (and (> last limit)
-         (cons (max first (+ limit 1)) last))))
+  (range>= range (+ limit 1)))
 
 (define (range>= range limit)
   (let ((first (car range))
