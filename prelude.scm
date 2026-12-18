@@ -6,19 +6,19 @@
 
 ; list utilities
 
-(define (take n xs)
+(define (take xs n)
   (let loop ((n n) (xs xs) (ys '()))
     (if (or (zero? n) (null? xs))
         (reverse ys)
         (loop (- n 1) (cdr xs)
               (cons (car xs) ys)))))
 
-(define (drop n xs)
+(define (drop xs n)
   (let loop ((n n) (xs xs))
     (if (or (zero? n) (null? xs)) xs
       (loop (- n 1) (cdr xs)))))
 
-(define (split n xs)
+(define (split-at xs n)
   (let loop ((n n) (xs xs) (zs '()))
     (if (or (zero? n) (null? xs))
         (values (reverse zs) xs)
@@ -40,6 +40,12 @@
     (if (or (null? xs) (not (pred? (car xs))))
         (values (reverse ys) xs)
         (loop (cdr xs) (cons (car xs) ys)))))
+
+(define (list-index pred? xs)
+  (let loop ((xs xs) (k 0))
+    (cond ((null? xs) #f)
+          ((pred? (car xs)) k)
+          (else (loop (cdr xs) (+ k 1))))))
 
 (define (cons* first . rest)
   (let loop ((curr first) (rest rest))
@@ -127,6 +133,16 @@
   (let loop ((n n) (xs '()))
     (if (zero? n) xs
       (loop (- n 1) (cons x xs)))))
+
+(define (last xs) (car (last-pair xs)))
+
+(define (last-pair xs)
+  (if (null? (cdr xs)) xs
+    (last-pair (cdr xs))))
+
+(define (circular-list . xs)
+  (set-cdr! (last-pair xs) xs)
+    xs)
 
 (define (sum xs) (apply + xs))
 
