@@ -44,10 +44,10 @@
     (if (null? rest) curr
         (cons curr (loop (car rest) (cdr rest))))))
 
-(define (fold-left op base xs)
+(define (fold op base xs)
   (if (null? xs)
       base
-      (fold-left op (op base (car xs)) (cdr xs))))
+      (fold op (op (car xs) base) (cdr xs))))
 
 (define (fold-right op base xs)
   (if (null? xs)
@@ -78,6 +78,13 @@
     (cond ((null? xs) (reverse ys))
           ((pred? (car xs))
             (loop (cdr xs) (cons (car xs) ys)))
+          (else (loop (cdr xs) ys)))))
+
+(define (filter-map f xs)
+  (let loop ((xs xs) (ys '()))
+    (cond ((null? xs) (reverse ys))
+          ((f (car xs))
+            => (lambda (x) (loop (cdr xs) (cons x ys))))
           (else (loop (cdr xs) ys)))))
 
 (define (remove x xs)
