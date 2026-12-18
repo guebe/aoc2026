@@ -65,7 +65,7 @@
                  (loop (+ x (caddr args)) (cons x xs))))))
     (else (error 'range "unrecognized arguments"))))
 
-(define (mappend f . xss) (apply append (apply map f xss)))
+(define (append-map f . xss) (apply append (apply map f xss)))
 
 (define (iterate n f . bs)
   (let loop ((n n) (b (car bs)) (bs (cdr bs)) (xs '()))
