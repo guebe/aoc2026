@@ -1,15 +1,14 @@
-(import (srfi 1))
-(load "../aoc.scm")
+(import (srfi :1))
 (load "input.scm")
 
-(define (solve program waypoints f n)
-  (cond ((null? program) n)
-        (else (let* ((next (f program))
-                     (i (+ 1 (list-index (lambda (x) (eq? x next)) (cdr waypoints)))))
-                (solve (delete-first next program) (drop waypoints i) f (+ i n))))))
+(define (run program waypoints n)
+  (if (null? program) n
+      (let ((k (+ 1 (list-index (lambda (x) (eq? x (car program))) (cdr waypoints)))))
+        (run (cdr program) (drop waypoints k) (+ n k)))))
 
-(define (furthest program)
-  (find (lambda (x) (memq x program)) '(r v b g y o)))
+(define (further a b)
+  (< (list-index (lambda (x) (eq? x a)) '(r v b g y o))
+     (list-index (lambda (x) (eq? x b)) '(r v b g y o))))
 
-(display (solve input (circular-list 'r 'o 'y 'g 'b 'v) car 0)) (newline)
-(display (solve input (circular-list 'r 'o 'y 'g 'b 'v) furthest 0)) (newline)
+(display (run input (circular-list 'r 'o 'y 'g 'b 'v) 0)) (newline)
+(display (run (sort further input) (circular-list 'r 'o 'y 'g 'b 'v) 0)) (newline)
