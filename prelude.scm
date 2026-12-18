@@ -54,16 +54,15 @@
       base
       (op (car xs) (fold-right op base (cdr xs)))))
 
-(define (range . args)
+(define (iota . args)
   (case (length args)
-    ((1) (range 0 (car args) (if (negative? (car args)) -1 1)))
-    ((2) (range (car args) (cadr args) (if (< (car args) (cadr args)) 1 -1)))
-    ((3) (let ((le? (if (negative? (caddr args)) >= <=)))
-           (let loop ((x(car args)) (xs '()))
-             (if (le? (cadr args) x)
-                 (reverse xs)
-                 (loop (+ x (caddr args)) (cons x xs))))))
-    (else (error 'range "unrecognized arguments"))))
+    ((1) (iota (car args) 0 1))
+    ((2) (iota (car args) (cadr args) 1))
+    ((3) (let loop ((n 0) (x (cadr args)) (xs '()))
+           (if (= n (car args))
+               (reverse xs)
+               (loop (+ n 1) (+ x (caddr args)) (cons x xs)))))
+    (else (error 'iota "unrecognized arguments"))))
 
 (define (append-map f . xss) (apply append (apply map f xss)))
 
