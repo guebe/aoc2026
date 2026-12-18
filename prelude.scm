@@ -174,71 +174,71 @@
                 (list template)) => car) ...
               (else (error 'list-match "pattern failure")))))))
 
-(define-syntax list-match-aux
-  (lambda (stx)
-    (define (underscore? x)
-      (and (identifier? x) (free-identifier=? x (syntax _))))
-    (syntax-case stx (quote quasiquote)
-      ((_ obj pattern template)
-        (syntax (list-match-aux obj pattern #t template)))
-      ((_ obj () fender template)
-        (syntax (and (null? obj) fender template)))
-      ((_ obj underscore fender template)
-        (underscore? (syntax underscore))
-        (syntax (and fender template)))
-      ((_ obj var fender template)
-        (identifier? (syntax var))
-        (syntax (let ((var obj)) (and fender template))))
-      ((_ obj (quote datum) fender template)
-        (syntax (and (equal? obj (quote datum)) fender template)))
-      ((_ obj (quasiquote datum) fender template)
-        (syntax (and (equal? obj (quasiquote datum)) fender template)))
-      ((_ obj (kar . kdr) fender template)
-        (syntax (and (pair? obj)
-                (let ((kar-obj (car obj)) (kdr-obj (cdr obj)))
-                  (list-match-aux kar-obj kar
-                        (list-match-aux kdr-obj kdr fender template))))))
-      ((_ obj const fender template)
-        (syntax (and (equal? obj const) fender template))))))
+;(define-syntax list-match-aux
+;  (lambda (stx)
+;    (define (underscore? x)
+;      (and (identifier? x) (free-identifier=? x (syntax _))))
+;    (syntax-case stx (quote quasiquote)
+;      ((_ obj pattern template)
+;        (syntax (list-match-aux obj pattern #t template)))
+;      ((_ obj () fender template)
+;        (syntax (and (null? obj) fender template)))
+;      ((_ obj underscore fender template)
+;        (underscore? (syntax underscore))
+;        (syntax (and fender template)))
+;      ((_ obj var fender template)
+;        (identifier? (syntax var))
+;        (syntax (let ((var obj)) (and fender template))))
+;      ((_ obj (quote datum) fender template)
+;        (syntax (and (equal? obj (quote datum)) fender template)))
+;      ((_ obj (quasiquote datum) fender template)
+;        (syntax (and (equal? obj (quasiquote datum)) fender template)))
+;      ((_ obj (kar . kdr) fender template)
+;        (syntax (and (pair? obj)
+;                (let ((kar-obj (car obj)) (kdr-obj (cdr obj)))
+;                  (list-match-aux kar-obj kar
+;                        (list-match-aux kdr-obj kdr fender template))))))
+;      ((_ obj const fender template)
+;        (syntax (and (equal? obj const) fender template))))))
 
 
 ; structures
 
-(define-syntax (define-structure x)
-  (define (gen-id template-id . args)
-    (datum->syntax-object template-id
-      (string->symbol
-        (apply string-append
-               (map (lambda (x)
-                      (if (string? x) x
-                        (symbol->string
-                            (syntax-object->datum x))))
-                    args)))))
-  (syntax-case x ()
-    ((_ name field ...)
-     (with-syntax
-       ((constructor (gen-id (syntax name) "make-" (syntax name)))
-        (predicate (gen-id (syntax name) (syntax name) "?"))
-        ((access ...)
-          (map (lambda (x) (gen-id x (syntax name) "-" x))
-               (syntax (field ...))))
-        ((assign ...)
-          (map (lambda (x) (gen-id x "set-" (syntax name) "-" x "!"))
-               (syntax (field ...))))
-        (structure-length (+ (length (syntax (field ...))) 1))
-        ((index ...) (let f ((i 1) (ids (syntax (field ...))))
-                       (if (null? ids) '()
-                         (cons i (f (+ i 1) (cdr ids)))))))
-    (syntax (begin
-              (define (constructor field ...)
-                (vector 'name field ...))
-              (define (predicate x)
-                (and (vector? x)
-                     (= (vector-length x) structure-length)
-                     (eq? (vector-ref x 0) 'name)))
-              (define (access x) (vector-ref x index)) ...
-              (define (assign x update) (vector-set! x index update))
-              ...))))))
+;(define-syntax (define-structure x)
+;  (define (gen-id template-id . args)
+;    (datum->syntax-object template-id
+;      (string->symbol
+;        (apply string-append
+;               (map (lambda (x)
+;                      (if (string? x) x
+;                        (symbol->string
+;                            (syntax-object->datum x))))
+;                    args)))))
+;  (syntax-case x ()
+;    ((_ name field ...)
+;     (with-syntax
+;       ((constructor (gen-id (syntax name) "make-" (syntax name)))
+;        (predicate (gen-id (syntax name) (syntax name) "?"))
+;        ((access ...)
+;          (map (lambda (x) (gen-id x (syntax name) "-" x))
+;               (syntax (field ...))))
+;        ((assign ...)
+;          (map (lambda (x) (gen-id x "set-" (syntax name) "-" x "!"))
+;               (syntax (field ...))))
+;        (structure-length (+ (length (syntax (field ...))) 1))
+;        ((index ...) (let f ((i 1) (ids (syntax (field ...))))
+;                       (if (null? ids) '()
+;                         (cons i (f (+ i 1) (cdr ids)))))))
+;    (syntax (begin
+;              (define (constructor field ...)
+;                (vector 'name field ...))
+;              (define (predicate x)
+;                (and (vector? x)
+;                     (= (vector-length x) structure-length)
+;                     (eq? (vector-ref x 0) 'name)))
+;              (define (access x) (vector-ref x index)) ...
+;              (define (assign x update) (vector-set! x index update))
+;              ...))))))
 
 
 ; matrices
@@ -928,54 +928,54 @@
 
 ; miscellaneous
 
-(define-syntax (define-integrable x)
-  (define (make-residual-name name)
-    (datum->syntax-object name
-      (string->symbol
-        (string-append "residual-"
-          (symbol->string (syntax-object->datum name))))))
-  (syntax-case x (lambda)
-    ((_ (name . args) . body)
-      (syntax (define-integrable name (lambda args . body))))
-    ((_ name (lambda formals form1 form2 ...))
-     (identifier? (syntax name))
-     (with-syntax ((xname (make-residual-name (syntax name))))
-       (syntax
-         (begin
-           (define-syntax (name x)
-             (syntax-case x ()
-               (_ (identifier? x) (syntax xname))
-               ((_ arg (... ...))
-                (syntax
-                  ((fluid-let-syntax
-                     ((name (identifier-syntax xname)))
-                     (lambda formals form1 form2 ...))
-                   arg (... ...))))))
-           (define xname
-             (fluid-let-syntax ((name (identifier-syntax xname)))
-               (lambda formals form1 form2 ...)))))))))
+;(define-syntax (define-integrable x)
+;  (define (make-residual-name name)
+;    (datum->syntax-object name
+;      (string->symbol
+;        (string-append "residual-"
+;          (symbol->string (syntax-object->datum name))))))
+;  (syntax-case x (lambda)
+;    ((_ (name . args) . body)
+;      (syntax (define-integrable name (lambda args . body))))
+;    ((_ name (lambda formals form1 form2 ...))
+;     (identifier? (syntax name))
+;     (with-syntax ((xname (make-residual-name (syntax name))))
+;       (syntax
+;         (begin
+;           (define-syntax (name x)
+;             (syntax-case x ()
+;               (_ (identifier? x) (syntax xname))
+;               ((_ arg (... ...))
+;                (syntax
+;                  ((fluid-let-syntax
+;                     ((name (identifier-syntax xname)))
+;                     (lambda formals form1 form2 ...))
+;                   arg (... ...))))))
+;           (define xname
+;             (fluid-let-syntax ((name (identifier-syntax xname)))
+;               (lambda formals form1 form2 ...)))))))))
 
-(define-syntax (define-macro x)
-  (syntax-case x ()
-    ((_ (name . args) . body)
-      (syntax (define-macro name (lambda args . body))))
-    ((_ name transformer)
-      (syntax
-       (define-syntax (name y)
-         (syntax-case y ()
-           ((_ . args)
-             (datum->syntax-object
-               (syntax _)
-               (apply transformer
-                 (syntax-object->datum (syntax args)))))))))))
+;(define-syntax (define-macro x)
+;  (syntax-case x ()
+;    ((_ (name . args) . body)
+;      (syntax (define-macro name (lambda args . body))))
+;    ((_ name transformer)
+;      (syntax
+;       (define-syntax (name y)
+;         (syntax-case y ()
+;           ((_ . args)
+;             (datum->syntax-object
+;               (syntax _)
+;               (apply transformer
+;                 (syntax-object->datum (syntax args)))))))))))
 
-(define gensym
-  (let ((n -1))
-    (lambda ()
-      (set! n (+ n 1))
-      (string->symbol
-        (string-append "gensym-"
-          (number->string n))))))
+;(define gensym
+;  (let ((n -1))
+;    (lambda ()
+;      (set! n (+ n 1))
+;      (string->symbol
+;        (string-append "gensym-"
+;          (number->string n))))))
 
 (define (box v) (vector v))
 (define (unbox box) (vector-ref box 0))
