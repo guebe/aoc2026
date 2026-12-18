@@ -1,6 +1,8 @@
 ;;; http://programmingpraxis.codepad.org/hZnG9BCP/raw.scm
 ;;; standard prelude
 
+;;; changed to be compatible with srfi-1 and r5rs by guebe
+;;; tested against chicken scheme and chezscheme
 
 ; list utilities
 
@@ -54,14 +56,14 @@
       base
       (op (car xs) (fold-right op base (cdr xs)))))
 
-(define (iota . args)
+(define (iota count . args)
   (case (length args)
-    ((1) (iota (car args) 0 1))
-    ((2) (iota (car args) (cadr args) 1))
-    ((3) (let loop ((n 0) (x (cadr args)) (xs '()))
-           (if (= n (car args))
+    ((0) (iota count 0 1))
+    ((1) (iota count (car args) 1))
+    ((2) (let loop ((n 0) (x (car args)) (xs '()))
+           (if (= n count)
                (reverse xs)
-               (loop (+ n 1) (+ x (caddr args)) (cons x xs)))))
+               (loop (+ n 1) (+ x (cadr args)) (cons x xs)))))
     (else (error 'iota "unrecognized arguments"))))
 
 (define (append-map f . xss) (apply append (apply map f xss)))
@@ -99,16 +101,16 @@
                   (flatten (cdr xs))))
         (else (list xs))))
 
-(define (all? pred? xs)
+(define (every pred? xs)
   (cond ((null? xs) #t)
         ((pred? (car xs))
-          (all? pred? (cdr xs)))
+          (every pred? (cdr xs)))
         (else #f)))
 
-(define (any? pred? xs)
+(define (any pred? xs)
   (cond ((null? xs) #f)
         ((pred? (car xs)) #t)
-        (else (any? pred? (cdr xs)))))
+        (else (any pred? (cdr xs)))))
 
 (define (zip . xss) (apply map list xss))
 
@@ -127,6 +129,8 @@
       (loop (- n 1) (cons x xs)))))
 
 (define (sum xs) (apply + xs))
+
+(define (product xs) (apply * xs))
 
 (define (maximum-by lt? . xs)
   (let loop ((xs (cdr xs)) (current-max (car xs)))
@@ -474,18 +478,18 @@
     (lambda (pred? l1 l2)
       (domerge pred? l1 l2))))
 
-(define (unique eql? xs)
+(define (delete-duplicates xs . eql?)
   (cond ((null? xs) '())
         ((null? (cdr xs)) xs)
-        ((eql? (car xs) (cadr xs))
-          (unique eql? (cdr xs)))
-        (else (cons (car xs) (unique eql? (cdr xs))))))
+        (((if (pair? eql?) (car eql?) equal?) (car xs) (cadr xs))
+          (delete-duplicates (cdr xs)))
+        (else (cons (car xs) (delete-duplicates (cdr xs))))))
 
-(define (uniq-c eql? xs)
+(define (frequencies xs . eql?)
   (if (null? xs) xs
     (let loop ((xs (cdr xs)) (prev (car xs)) (k 1) (result '()))
       (cond ((null? xs) (reverse (cons (cons prev k) result)))
-            ((eql? (car xs) prev) (loop (cdr xs) prev (+ k 1) result))
+            (((if (pair? eql?) (car eql?) equal?) (car xs) prev) (loop (cdr xs) prev (+ k 1) result))
             (else (loop (cdr xs) (car xs) 1 (cons (cons prev k) result)))))))
 
 (define (group-by eql? xs)
