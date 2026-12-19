@@ -18,7 +18,7 @@
   (delete-duplicates! (map (lambda (button) (safety-press button time)) buttons)))
 
 (define (press-again times)
-  (delete-duplicates! (apply append (map press-all times))))
+  (delete-duplicates! (append-map press-all times)))
 
 (display (apply + (press-again (press-again (press-all 0))))) (newline)
 (display (apply + (press-again (press-again (press-again (press-again (press-again (press-again (press-again (press-again (press-again (press-again (press-again (press-all 0)))))))))))))) (newline)
