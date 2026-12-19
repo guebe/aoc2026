@@ -2,8 +2,4 @@
 (load "../aoc.scm")
 (load "input.scm")
 
-(define (solve in sort-pred)
-  (apply * (map car (take (sort sort-pred (frequencies (sort < in))) 3))))
-
-(display (solve input (lambda (a b) (> (cdr a) (cdr b))))) (newline)
-(display (solve input (lambda (a b) (< (cdr a) (cdr b))))) (newline)
+(display (map (lambda (pred?) (apply * (map car (take (sort (lambda (a b) (pred? (cdr a) (cdr b))) (frequencies (sort < input))) 3)))) (list > <))) (newline)

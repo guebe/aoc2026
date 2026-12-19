@@ -18,15 +18,6 @@
       '()
       (loop (cdr lst) (list (car lst)) '())))
 
-; deletes the first occurrence of x from list
-; (delete-first 4 '(3 4 5 4 1)) => (3 5 4 1)
-(define (delete-first x lst)
-  (define (loop tail acc)
-    (cond ((null? tail) (reverse acc))
-          ((equal? x (car tail)) (append (reverse acc) (cdr tail)))
-          (else (loop (cdr tail) (cons (car tail) acc)))))
-  (loop lst '()))
-
 (define (grid-ref grid x y)
   (vector-ref (vector-ref grid y) x))
 
