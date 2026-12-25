@@ -1,6 +1,16 @@
 ; grid:  o r n .  neighbors:  2 3 3 2  coordinates:  1 2 x
 ;        d O R .              3 4 4 3                2
 ;        e D . .              . . . .                y
+;
+; this algorithm builds up a 2d array recursively from neighbor relations:
+; ----- row1 ------->
+; |---- row2 ------->
+; c c ...
+; o o .    first we process row1 and col1
+; l l .    we determine the coordinates from the number of neighbors solely
+; 1 2      after removing row1 and col1 from the input the next iteration
+; | |      can work exactly the same until there is no more
+; v v
 (import (srfi :1)
         (srfi :25)
         (srfi :69))
@@ -16,27 +26,23 @@
           (else (get-row-or-col r n (cons n acc))))))
 
 (define (get-O d o r) (car (delete o (lset-intersection = (hash-table-ref lights d) (hash-table-ref lights r)))))
-(define (display-space n) (if (> n 0) (begin (display " ") (display-space (- n 1)))))
-(define (display-align-number x n) (display-space (- n (string-length (number->string x)))) (display x))
 
-(define (array-insert! lst x y fx fy)
+(define (array-insert! lst x y fx fy) ; inserts a whole row or col into the array
   (cond ((null? lst) #f)
         (else (begin (array-set! grid x y (car lst))
                      (array-insert! (cdr lst) (fx x) (fy y) fx fy)))))
 
-(define (array-process!)
+(define (array-process!) ; determine result for part-2
   (do ((y (array-start grid 0) (+ y 1)))
       ((= y (array-end grid 0)))
     (do ((x (array-start grid 1) (+ x 1)))
         ((= x (array-end grid 1)))
-        (display-align-number (array-ref grid x y) 5)
-        (if (= (array-ref grid x y) 2026) (set! cord (cons (+ x 19) (+ y 25)))))
-    (newline)))
+        (when (= (array-ref grid x y) 2026) (set! cord (cons (+ x 19) (+ y 25)))))))
 
-(define (build-array! d o r x y) ; builds the array recursively
+(define (build-array! d o r x y) ; builds the array recursively one row and one col at a time
   (let* ((n (get-row-or-col o r '()))
          (e (get-row-or-col o d '())))
-    (array-insert! (cons o (cons r n)) x y add1 values)
+    (array-insert! (cons o (cons r n)) x y add1 values) ; values is used as identity
     (array-insert! (cons d e) x (+ y 1) values add1)
     (cond ((= (length n) 1) #f)
           (else (let* ((O (get-O d o r))
@@ -51,6 +57,7 @@
 (define lights (make-lights input))
 (define grid (make-array (shape 1 42 1 42)))
 (define cord '())
-(build-array! 1356 1112 932 1 1)
+(build-array! 1356 1112 932 1 1) ; there are 8 possibilities for the origin - this is the one where the deltas to the given points is valid - determined by informed-guessing to keep the code as simple as possible
 (array-process!)
-(display (array-ref grid 21 21)) (newline) (display (car cord)) (display ",") (display (cdr cord)) (newline)
+(display (list (array-ref grid 21 21)
+	       (string-append (number->string (car cord)) "," (number->string (cdr cord))))) (newline)

@@ -17,5 +17,5 @@
 (define (shortest barcode)
   (find (lambda (n) (try? barcode (make-list n '?) '())) (iota (length barcode) 1)))
 
-(display (apply + (map shortest input))) (newline)
-(display (shortest (apply append input))) (newline)
+(display (list (apply + (map shortest input))
+               (shortest (apply append input)))) (newline)

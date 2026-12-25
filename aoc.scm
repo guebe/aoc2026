@@ -59,39 +59,6 @@
 ; returned value is in range [0 .. n-1]
 (define (padding-length m n) (modulo (- m) n))
 
-; creates an association list containing pairs of elements and counts
-(define (frequencies lst)
-  (define (loop tail acc)
-    (cond ((null? tail) acc)
-          ((assoc (car tail) acc) => (lambda (x) (set-cdr! x (+ 1 (cdr x)))
-                                                 (loop (cdr tail) acc)))
-          (else (loop (cdr tail) (cons (cons (car tail) 1) acc)))))
-  (loop lst '()))
-
-; converts a list of digits to a number
-; (digits->number '(1 2 3)) => 123
-(define (digits->number digits)
-  (fold (lambda (d n) (+ d (* n 10))) 0 digits))
-
-; converts a number to a list of digits
-; (number->digits 123) => '(1 2 3)
-(define (number->digits number)
-  (cond ((zero? number) (list 0))
-        (else (reverse (unfold (lambda (x) (= x 0))
-                               (lambda (x) (remainder x 10))
-                               (lambda (x) (quotient x 10))
-                               number)))))
-
-; convert a decimal number to a octal number
-; (number->octal 493) => 755
-(define (number->octal number)
-  (cond ((zero? number) 0)
-        ((zero? (quotient number 8)) number)
-        (else
-          (let ((q (quotient number 8))
-                (r (remainder number 8)))
-            (+ (* 10 (number->octal q)) r)))))
-
 ; prepends every element of lst to every list in seq (list of lists containing accumulated button presses)
 ; because of this inner iteration we create a new list which is concatenated-away finally
 (define (extend seq lst)

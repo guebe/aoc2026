@@ -1,120 +1,97 @@
-(import (srfi 1))
-(load "../aoc.scm")
-
-(define (neighbors grid x y)
-  (map (lambda (d)
-	 (let ((x (+ x (car d)))
-	       (y (+ y (cdr d))))
-           (list x y (grid-ref/default grid x y #\*))))
-       (list (cons -1 0) (cons 1 0) (cons 0 -1) (cons 0 1))))
-
-(define (repairable? x y neighbor)
-  (let* ((nx (car neighbor))
-         (ny (cadr neighbor))
-         (s (caddr neighbor))
-         (dx (- nx x))
-         (dy (- ny y)))
-    (cond ((char=? s #\*) #f)
-          ((char=? s #\#) #f)
-          ((char=? s #\.) #t)
-          ((char=? s #\|) (and (= dx 0) (or (= dy 1) (= dy -1))))
-          ((char=? s #\-) (and (= dy 0) (or (= dx 1) (= dx -1))))
-          ((char=? s #\F) (or (and (= dx -1) (= dy 0)) (and (= dx 0) (= dy -1))))
-          ((char=? s #\7) (or (and (= dx 1) (= dy 0)) (and (= dx 0) (= dy -1))))
-          ((char=? s #\L) (or (and (= dx -1) (= dy 0)) (and (= dx 0) (= dy 1))))
-          ((char=? s #\J) (or (and (= dx 1) (= dy 0)) (and (= dx 0) (= dy 1))))
-          (else (error "unknown entry" s)))))
-
-(define (connect-two orig-x orig-y x)
-  (if (not (= (length x) 2)) (error "not two"))
-  (let ((dx1 (- (car (car x)) orig-x))
-        (dy1 (- (cadr (car x)) orig-y))
-        (dx2 (- (car (cadr x)) orig-x))
-        (dy2 (- (cadr (cadr x)) orig-y)))
-;    (display dx1) (display ",") (display dy1) (display " ") (display dx2) (display ",") (display dy2)
-    (cond ((and (= dx1  1) (= dy1  0) (= dx2 -1) (= dy2  0)) #\-)
-          ((and (= dx1 -1) (= dy1  0) (= dx2  1) (= dy2  0)) #\-)
-          ((and (= dx1  0) (= dy1  1) (= dx2  0) (= dy2 -1)) #\|)
-          ((and (= dx1  0) (= dy1 -1) (= dx2  0) (= dy2  1)) #\|)
-          ((and (= dx1  1) (= dy1  0) (= dx2  0) (= dy2  1)) #\F)
-          ((and (= dx1  0) (= dy1  1) (= dx2  1) (= dy2  0)) #\F)
-          ((and (= dx1 -1) (= dy1  0) (= dx2  0) (= dy2  1)) #\7) 
-          ((and (= dx1  0) (= dy1  1) (= dx2 -1) (= dy2  0)) #\7) 
-          ((and (= dx1  1) (= dy1  0) (= dx2  0) (= dy2 -1)) #\L)
-          ((and (= dx1  0) (= dy1 -1) (= dx2  1) (= dy2  0)) #\L)
-          ((and (= dx1 -1) (= dy1  0) (= dx2  0) (= dy2 -1)) #\J)
-          ((and (= dx1  0) (= dy1 -1) (= dx2 -1) (= dy2  0)) #\J)
-          (else (error "error unhandled in connect-two")))))
-
-;(display x) (display ",") (display y) (display ": ") (display (grid-ref grid x y))
-(define (display-grid grid x y acc)
-  (if (char=? (grid-ref grid x y) #\.)
-      (let* ((all (neighbors grid x y))
-            (repairable (filter (lambda (n) (repairable? x y n)) all))
-            (existing (filter (lambda (n) (not (char=? (caddr n) #\.))) repairable))
-            (chosen (if (= (length existing) 2)
-                      existing
-                      repairable)))
-        (if (= (length chosen) 2)
-            (let ((val (connect-two x y chosen)))
-              (grid-set grid x y val)
-              (display x) (display ",") (display y) (display "->") (display val) (newline)
-              (+ acc 1))
-            acc))
-      acc))
-
-(define input #(
-#(#\. #\. #\. #\. #\. #\. #\. #\. #\. #\. )
-#(#\. #\| #\. #\F #\. #\. #\| #\. #\. #\. )
-#(#\. #\. #\| #\. #\. #\. #\. #\- #\. #\. )
-#(#\. #\. #\. #\L #\. #\F #\- #\. #\. #\J )
-#(#\L #\. #\. #\. #\# #\. #\. #\. #\- #\. )
-#(#\. #\. #\. #\. #\. #\- #\. #\. #\. #\| )
-#(#\. #\. #\7 #\# #\L #\. #\. #\| #\. #\. )
-#(#\| #\. #\. #\. #\. #\. #\. #\. #\. #\. )
-#(#\. #\. #\| #\| #\. #\. #\- #\. #\- #\. )
-#(#\. #\. #\. #\. #\. #\. #\. #\. #\. #\. )
+(define input '#(
+".........."
+".|.F..|..."
+"..|....-.."
+"...L.F-..J"
+"L...#...-."
+".....-...|"
+"..7#L..|.."
+"|........."
+"..||..-.-."
+".........."
 ))
 
-(define input #(
-#(#\. #\. #\. #\# #\. #\.)
-#(#\. #\. #\. #\. #\. #\.)
-#(#\F #\. #\. #\. #\F #\.)
-#(#\L #\. #\. #\7 #\. #\.)
-#(#\. #\. #\. #\. #\. #\.)
-#(#\. #\. #\. #\# #\. #\.)
+(define input '#(
+"...#.."
+"......"
+"F...F."
+"L..7.."
+"......"
+"...#.."
 ))
 
 (load "input.scm")
 
-(define (solve)
-  (let ((n (grid-fold-coordinates display-grid 0 input)))
-    (if (> n 0)
-        (begin (newline) (solve)))))
+(define (l-open? x) (memv x (string->list "-FL")))
+(define (r-open? x) (memv x (string->list "-7J")))
+(define (u-open? x) (memv x (string->list "|F7")))
+(define (d-open? x) (memv x (string->list "|LJ")))
+(define (l-clos? x) (memv x (string->list "#|7J")))
+(define (r-clos? x) (memv x (string->list "#|LF")))
+(define (u-clos? x) (memv x (string->list "#-LJ")))
+(define (d-clos? x) (memv x (string->list "#-F7")))
 
-(solve)
+; repair open traces facing us.
+; repair traces which has only one possibility left (two closed).
+; those two left might be points or open traces (we do not care).
+(define (repair-trace lrud)
+  (let ((l (car lrud))
+        (r (cadr lrud))
+        (u (caddr lrud))
+        (d (cadddr lrud)))
+    (cond ((and (l-open? l) (r-open? r)) #\-)
+          ((and (u-open? u) (d-open? d)) #\|)
+          ((and (l-open? l) (u-open? u)) #\J)
+          ((and (u-open? u) (r-open? r)) #\L)
+          ((and (r-open? r) (d-open? d)) #\F)
+          ((and (d-open? d) (l-open? l)) #\7)
+          ((and (l-clos? l) (r-clos? r)) #\|)
+          ((and (u-clos? u) (d-clos? d)) #\-)
+          ((and (l-clos? l) (u-clos? u)) #\F)
+          ((and (u-clos? u) (r-clos? r)) #\7)
+          ((and (r-clos? r) (d-clos? d)) #\J)
+          ((and (d-clos? d) (l-clos? l)) #\L)
+          (else #f))))
 
-(define (display-in in)
+(define (neighbors/default grid x y)
+  (map (lambda (d) (grid-ref/default grid (+ x (car d)) (+ y (cdr d)) #\#))
+       '((-1 . 0) (1 . 0) (0 . -1) (0 . 1))))
+
+(define (repair-grid! grid)
+  (define result #f)
   (do ((y 0 (+ y 1)))
-      ((= y (vector-length in)))
-    (display (vector-ref in y))
-    (newline)))
+      ((= y (vector-length grid)))
+    (do ((x 0 (+ x 1)))
+        ((= x (vector-length grid)))
+        (when (char=? (grid-ref grid x y) #\.)
+          (let ((trace (repair-trace (neighbors/default grid x y))))
+            (when trace
+              (begin
+                (grid-set! grid x y trace)
+                (set! result #t)))))))
+  (and result (repair-grid! grid)))
 
-(display-in input)
+(define char/microseconds '((#\| . 2) (#\- . 3) (#\F . 5) (#\7 . 7) (#\L . 11) (#\J . 13)))
 
-(define (microseconds s)
-  (case s
-    ((#\|) 2)
-    ((#\-) 3)
-    ((#\F) 5)
-    ((#\7) 7)
-    ((#\L) 11)
-    ((#\J) 13)
-    (else 0)))
-
-(define (count-grid grid x y acc)
+(define (microseconds grid x y)
   (let* ((s (grid-ref grid x y))
-         (us (microseconds s)))
-    (+ acc (* us (+ 1 (* 1000 x) y)))))
+         (entry (assv s char/microseconds))
+         (us (if entry (cdr entry) 0)))
+    (* us (+ 1 (* 1000 x) y))))
 
-(display (grid-fold-coordinates count-grid 0 input)) (newline)
+(define (count-grid grid)
+  (define result 0)
+  (do ((y 0 (+ y 1)))
+      ((= y (vector-length grid)))
+    (do ((x 0 (+ x 1)))
+        ((= x (vector-length grid)))
+        (set! result (+ result (microseconds grid x y)))))
+  result)
+
+(define (grid-ref/default grid x y default)
+  (if (and (>= x 0) (>= y 0) (< y (vector-length grid)) (< x (string-length (vector-ref grid 0))))
+      (string-ref (vector-ref grid y) x) default))
+(define (grid-ref grid x y) (string-ref (vector-ref grid y) x))
+(define (grid-set! grid x y v) (string-set! (vector-ref grid y) x v))
+(repair-grid! input)
+(display (count-grid input)) (newline)

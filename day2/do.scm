@@ -10,5 +10,5 @@
   (< (list-index (lambda (x) (eq? x a)) '(r v b g y o))
      (list-index (lambda (x) (eq? x b)) '(r v b g y o))))
 
-(display (run input (circular-list 'r 'o 'y 'g 'b 'v) 0)) (newline)
-(display (run (sort further input) (circular-list 'r 'o 'y 'g 'b 'v) 0)) (newline)
+(display (list (run input (circular-list 'r 'o 'y 'g 'b 'v) 0)
+	       (run (sort further input) (circular-list 'r 'o 'y 'g 'b 'v) 0))) (newline)
