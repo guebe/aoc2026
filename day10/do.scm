@@ -10,8 +10,8 @@
       ((= y (vector-length region)))
     (do ((x 0 (+ x 1)))
         ((= x (string-length (vector-ref region 0))))
-        (if (char=? (at region (cons x y)) #\@)
-            (set! result (cons (cons x y) result)))))
+      (if (char=? (at region (cons x y)) #\@)
+          (set! result (cons (cons x y) result)))))
   result)
 
 (define (neighbors region p)
